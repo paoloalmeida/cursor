@@ -3,131 +3,301 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Todo List</title>
+  <title>Minha Todo List</title>
   <style>
-    * {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
 
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #334155;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.15);
+    }
+
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #f4f6f8;
-      color: #1f2937;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(ellipse at top, #1e293b 0%, var(--bg) 60%);
+      color: var(--text);
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding: 2rem 1rem;
+      align-items: flex-start;
+      padding: 3rem 1rem;
     }
 
     .app {
       width: 100%;
-      max-width: 480px;
-      background: #fff;
-      border-radius: 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-      padding: 1.5rem;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
     }
 
-    h1 {
-      font-size: 1.5rem;
-      margin-bottom: 1rem;
+    .header {
+      padding: 1.75rem 1.5rem 1.25rem;
+      border-bottom: 1px solid var(--border);
     }
 
-    form {
+    .header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
+      margin-top: 0.35rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .stats {
+      display: flex;
+      gap: 1rem;
+      padding: 0.75rem 1.5rem;
+      background: rgba(0, 0, 0, 0.2);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .stats strong {
+      color: var(--text);
+    }
+
+    .input-area {
       display: flex;
       gap: 0.5rem;
-      margin-bottom: 1rem;
+      padding: 1.25rem 1.5rem;
     }
 
-    input[type="text"] {
+    .input-area input[type="text"] {
       flex: 1;
-      padding: 0.75rem;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
       font-size: 1rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    input[type="text"]:focus {
-      outline: 2px solid #3b82f6;
-      border-color: #3b82f6;
+    .input-area input[type="text"]::placeholder {
+      color: var(--text-muted);
+    }
+
+    .input-area input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
     }
 
     button {
       border: none;
-      border-radius: 8px;
-      padding: 0.75rem 1rem;
+      border-radius: 10px;
       font-size: 0.95rem;
+      font-weight: 600;
       cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button:active {
+      transform: scale(0.97);
     }
 
     .add-btn {
-      background: #3b82f6;
+      padding: 0.75rem 1.25rem;
+      background: var(--accent);
       color: #fff;
+      white-space: nowrap;
     }
 
     .add-btn:hover {
-      background: #2563eb;
+      background: var(--accent-hover);
     }
 
-    ul {
+    .filters {
+      display: flex;
+      gap: 0.35rem;
+      padding: 0 1.5rem 1rem;
+    }
+
+    .filter-btn {
+      padding: 0.4rem 0.85rem;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .filter-btn:hover {
+      color: var(--text);
+      background: var(--surface-hover);
+    }
+
+    .filter-btn.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.1);
+    }
+
+    .todo-list {
       list-style: none;
+      max-height: 360px;
+      overflow-y: auto;
     }
 
-    li {
+    .todo-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .todo-list::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    .todo-item {
       display: flex;
       align-items: center;
       gap: 0.75rem;
-      padding: 0.75rem 0;
-      border-bottom: 1px solid #e5e7eb;
+      padding: 0.85rem 1.5rem;
+      border-top: 1px solid var(--border);
+      animation: fadeIn 0.25s ease;
     }
 
-    li:last-child {
-      border-bottom: none;
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    li.done span {
+    .todo-item:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .todo-item.done .todo-text {
       text-decoration: line-through;
-      color: #9ca3af;
+      color: var(--text-muted);
+    }
+
+    .todo-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--success);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .todo-text {
+      flex: 1;
+      font-size: 0.95rem;
+      word-break: break-word;
     }
 
     .delete-btn {
-      margin-left: auto;
-      background: #fee2e2;
-      color: #b91c1c;
-      padding: 0.4rem 0.6rem;
-      font-size: 0.85rem;
+      padding: 0.35rem 0.65rem;
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 0.8rem;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .todo-item:hover .delete-btn {
+      opacity: 1;
     }
 
     .delete-btn:hover {
-      background: #fecaca;
+      background: rgba(239, 68, 68, 0.3);
     }
 
     .empty {
-      color: #6b7280;
+      padding: 2.5rem 1.5rem;
       text-align: center;
-      padding: 1rem 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.85rem 1.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .clear-btn {
+      padding: 0.35rem 0.75rem;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .clear-btn:hover {
+      color: var(--danger);
+    }
+
+    .clear-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
     }
   </style>
 </head>
 <body>
   <main class="app">
-    <h1>Todo List</h1>
+    <header class="header">
+      <h1>Minha Todo List</h1>
+      <p>Organize suas tarefas do dia a dia</p>
+    </header>
 
-    <form id="todo-form">
+    <div class="stats">
+      <span><strong id="total-count">0</strong> total</span>
+      <span><strong id="pending-count">0</strong> pendentes</span>
+      <span><strong id="done-count">0</strong> concluídas</span>
+    </div>
+
+    <form id="todo-form" class="input-area">
       <input
         id="todo-input"
         type="text"
-        placeholder="Nova tarefa..."
+        placeholder="O que precisa ser feito?"
         autocomplete="off"
+        maxlength="200"
         required
       >
       <button class="add-btn" type="submit">Adicionar</button>
     </form>
 
-    <ul id="todo-list"></ul>
-    <p id="empty-message" class="empty">Nenhuma tarefa ainda.</p>
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all" type="button">Todas</button>
+      <button class="filter-btn" data-filter="pending" type="button">Pendentes</button>
+      <button class="filter-btn" data-filter="done" type="button">Concluídas</button>
+    </div>
+
+    <ul id="todo-list" class="todo-list"></ul>
+    <p id="empty-message" class="empty" hidden>Nenhuma tarefa por aqui. Adicione a primeira!</p>
+
+    <footer class="footer">
+      <span id="footer-text">0 tarefas pendentes</span>
+      <button id="clear-done" class="clear-btn" type="button" disabled>Limpar concluídas</button>
+    </footer>
   </main>
 
   <script>
@@ -135,47 +305,115 @@
     const input = document.getElementById("todo-input");
     const list = document.getElementById("todo-list");
     const emptyMessage = document.getElementById("empty-message");
-    const storageKey = "my-project-todos";
+    const totalCount = document.getElementById("total-count");
+    const pendingCount = document.getElementById("pending-count");
+    const doneCount = document.getElementById("done-count");
+    const footerText = document.getElementById("footer-text");
+    const clearDoneBtn = document.getElementById("clear-done");
+    const filterBtns = document.querySelectorAll(".filter-btn");
 
-    let todos = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    const STORAGE_KEY = "todo-list-app";
+
+    let todos = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let currentFilter = "all";
 
     function save() {
-      localStorage.setItem(storageKey, JSON.stringify(todos));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+    }
+
+    function getFilteredTodos() {
+      if (currentFilter === "pending") return todos.filter((t) => !t.done);
+      if (currentFilter === "done") return todos.filter((t) => t.done);
+      return todos;
+    }
+
+    function updateStats() {
+      const total = todos.length;
+      const done = todos.filter((t) => t.done).length;
+      const pending = total - done;
+
+      totalCount.textContent = total;
+      pendingCount.textContent = pending;
+      doneCount.textContent = done;
+      footerText.textContent = pending === 1 ? "1 tarefa pendente" : `${pending} tarefas pendentes`;
+      clearDoneBtn.disabled = done === 0;
     }
 
     function render() {
+      const filtered = getFilteredTodos();
       list.innerHTML = "";
 
-      todos.forEach((todo, index) => {
+      if (filtered.length === 0) {
+        emptyMessage.hidden = false;
+        const messages = {
+          all: "Nenhuma tarefa por aqui. Adicione a primeira!",
+          pending: "Nenhuma tarefa pendente. Parabéns!",
+          done: "Nenhuma tarefa concluída ainda.",
+        };
+        emptyMessage.textContent = messages[currentFilter];
+      } else {
+        emptyMessage.hidden = true;
+      }
+
+      filtered.forEach((todo) => {
+        const realIndex = todos.indexOf(todo);
         const item = document.createElement("li");
-        if (todo.done) item.classList.add("done");
+        item.className = "todo-item" + (todo.done ? " done" : "");
 
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
         checkbox.checked = todo.done;
+        checkbox.setAttribute("aria-label", "Marcar como concluída");
         checkbox.addEventListener("change", () => {
-          todos[index].done = checkbox.checked;
+          todos[realIndex].done = checkbox.checked;
           save();
           render();
         });
 
         const text = document.createElement("span");
+        text.className = "todo-text";
         text.textContent = todo.text;
 
         const deleteBtn = document.createElement("button");
         deleteBtn.className = "delete-btn";
         deleteBtn.type = "button";
         deleteBtn.textContent = "Remover";
-  
+        deleteBtn.addEventListener("click", () => {
+          todos.splice(realIndex, 1);
+          save();
+          render();
+        });
+
+        item.append(checkbox, text, deleteBtn);
+        list.appendChild(item);
+      });
+
+      updateStats();
+    }
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-
       const text = input.value.trim();
       if (!text) return;
 
-      todos.push({ text, done: false });
+      todos.unshift({ text, done: false, id: Date.now() });
       input.value = "";
+      save();
+      render();
+      input.focus();
+    });
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    clearDoneBtn.addEventListener("click", () => {
+      todos = todos.filter((t) => !t.done);
       save();
       render();
     });
