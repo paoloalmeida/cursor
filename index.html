@@ -45,7 +45,7 @@
       flex: 1;
       padding: 0.75rem;
       border: 1px solid #d1d5db;
-      border-radius: 8px;
+      border-radius: 50px;
       font-size: 1rem;
     }
 
@@ -63,12 +63,12 @@
     }
 
     .add-btn {
-      background: #3b82f6;
+      background: #22c55e;
       color: #fff;
     }
 
     .add-btn:hover {
-      background: #2563eb;
+      background: #16a34a;
     }
 
     ul {
@@ -113,7 +113,7 @@
 </head>
 <body>
   <main class="app">
-    <h1>Todo List</h1>
+    <h1>Minha Lista</h1>
 
     <form id="todo-form">
       <input
@@ -166,7 +166,20 @@
         deleteBtn.className = "delete-btn";
         deleteBtn.type = "button";
         deleteBtn.textContent = "Remover";
-  
+        deleteBtn.addEventListener("click", () => {
+          todos.splice(index, 1);
+          save();
+          render();
+        });
+
+        item.appendChild(checkbox);
+        item.appendChild(text);
+        item.appendChild(deleteBtn);
+        list.appendChild(item);
+      });
+
+      emptyMessage.style.display = todos.length === 0 ? "block" : "none";
+    }
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
