@@ -166,7 +166,20 @@
         deleteBtn.className = "delete-btn";
         deleteBtn.type = "button";
         deleteBtn.textContent = "Remover";
-  
+        deleteBtn.addEventListener("click", () => {
+          todos.splice(index, 1);
+          save();
+          render();
+        });
+
+        item.appendChild(checkbox);
+        item.appendChild(text);
+        item.appendChild(deleteBtn);
+        list.appendChild(item);
+      });
+
+      emptyMessage.style.display = todos.length === 0 ? "block" : "none";
+    }
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
